@@ -83,7 +83,7 @@
                             <div v-for="product in sortedProducts" :key="product.id" class="lesson-card">
                                 <img
                                     class="lesson-image"
-                                    v-bind:src="'http://localhost:3000/' + product.image"
+                                    v-bind:src="'https://m01033539-afterclass.onrender.com/' + product.image"
                                     v-bind:alt="product.topic + ' class'"
                                     loading="lazy"
                                 >
@@ -120,7 +120,7 @@
                         <p v-if="cartItemCount === 0" class="empty-cart">Your cart is empty. Go back to lessons to choose a class.</p>
 
                         <div v-for="product in cartProducts" :key="product.id" class="cart-item">
-                            <v-bind:src="'http://localhost:3000/' + product.image" v-bind:alt="product.topic + ' class'">
+                            <img v-bind:src="'https://m01033539-afterclass.onrender.com/' + product.image" v-bind:alt="product.topic + ' class'">
                             <div class="cart-details">
                                 <h3>{{ product.topic }}</h3>
                                 <p>{{ product.location }}</p>
@@ -191,7 +191,7 @@
                 },
 
                 created: function () {
-                    fetch('http://localhost:3000/lessons')
+                    fetch('https://m01033539-afterclass.onrender.com/lessons')
                         .then(function(response) {
                             if (!response.ok) {
                                 throw new Error('Could not load lessons');
@@ -247,7 +247,7 @@
                                 items: this.orderItems
                             };
 
-                            const response = await fetch('http://localhost:3000/orders', {
+                            const response = await fetch('https://m01033539-afterclass.onrender.com/orders', {
                                 method: 'POST',
                                 headers: { 'Content-Type': 'application/json' },
                                 body: JSON.stringify(newOrder)
@@ -262,7 +262,7 @@
                             for (const product of this.cartProducts) {
                                 const space = product.space - this.cartCount(product.id);
 
-                                const response = await fetch('http://localhost:3000/lessons/' + product.id, {
+                                const response = await fetch('https://m01033539-afterclass.onrender.com/lessons/' + product.id, {
                                     method: 'PUT',
                                     headers: { 'Content-Type': 'application/json' },
                                     body: JSON.stringify({ space: space })
