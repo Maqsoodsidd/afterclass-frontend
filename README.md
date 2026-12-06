@@ -1,6 +1,23 @@
 # AfterClass
 
-Vue.js front end for the CST3144 after-school lesson booking coursework.
+CST3144 - Full Stack Development
 
-- [Front-end repository](https://github.com/Maqsoodsidd/CST3144)
-- [Live app on GitHub Pages](https://maqsoodsidd.github.io/CST3144/)
+## Frontend
+
+- GitHub Repository: https://github.com/Maqsoodsidd/afterclass-frontend
+- GitHub Pages: https://maqsoodsidd.github.io/afterclass-frontend/
+
+## Backend
+
+- GitHub Repository: https://github.com/Maqsoodsidd/afterclass-backend
+- Render API: https://m01033539-afterclass.onrender.com/lessons
+
+## Technologies Used
+
+- HTML
+- CSS
+- JavaScript
+- Vue.js
+- Node.js
+- Express.js
+- MongoDB Atlas
