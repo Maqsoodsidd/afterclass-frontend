@@ -16,7 +16,7 @@
                 <h1 v-text="sitename"></h1>
                 <button
                     v-on:click="showCheckout"
-                    v-bind:disabled="showProduct && cartItemCount === 0">
+                    v-bind:disabled="submitting || (showProduct && cartItemCount === 0)">
                     <span class="fas fa-cart-plus"></span>
                     {{ showProduct ? 'Shopping Cart' : 'Back to Lessons' }}
                     ({{ cartItemCount }})
@@ -126,7 +126,8 @@
                                 <p>{{ product.location }}</p>
                                 <p>Spaces: {{ cartCount(product.id) }}</p>
                                 <p class="price">AED {{ (product.price * cartCount(product.id)).toFixed(2) }}</p>
-                                <button v-on:click="removeFromCart(product)">Remove one slot</button>
+                                <button v-on:click="removeFromCart(product)"
+                                    v-bind:disabled="submitting">Remove one slot</button>
                             </div>
                         </div>
 
@@ -181,6 +182,7 @@
                     search: '',
                     showProduct: true,
                     cart: [],
+                    submitting: false,
                     order: {
                         firstName: '',
                         lastName: '',
@@ -231,9 +233,64 @@
                     showCheckout: function() {
                         this.showProduct = this.showProduct ? false : true;
                     },
-                    submitForm: function() {
-                        if (this.canCheckout) {
+                    // Submit order and update available spaces
+                    submitForm: async function() {
+                        if (!this.canCheckout) return;
+
+                        this.submitting = true;
+                        let orderSaved = false;
+
+                        try {
+                            const newOrder = {
+                                name: this.order.firstName + ' ' + this.order.lastName,
+                                phone: this.order.phone,
+                                items: this.orderItems
+                            };
+
+                            const response = await fetch('http://localhost:3000/orders', {
+                                method: 'POST',
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify(newOrder)
+                            });
+
+                            if (!response.ok) {
+                                throw new Error('Order could not be saved');
+                            }
+
+                            orderSaved = true;
+
+                            for (const product of this.cartProducts) {
+                                const space = product.space - this.cartCount(product.id);
+
+                                const response = await fetch('http://localhost:3000/lessons/' + product.id, {
+                                    method: 'PUT',
+                                    headers: { 'Content-Type': 'application/json' },
+                                    body: JSON.stringify({ space: space })
+                                });
+
+                                if (!response.ok) {
+                                    throw new Error('Spaces could not be updated');
+                                }
+
+                                product.space = space;
+                            }
+
+                            this.cart = [];
+                            this.order = { firstName: '', lastName: '', phone: '' };
+                            this.showProduct = true;
+
                             alert('Order Submitted!');
+                        } catch (error) {
+                            console.log(error);
+
+                            if (orderSaved) {
+                                alert('Order saved, but a space update failed. Check MongoDB.');
+                                window.location.reload();
+                            } else {
+                                alert('Could not confirm order. Check MongoDB before retrying.');
+                            }
+                        } finally {
+                            this.submitting = false;
                         }
                     }
                 },
@@ -270,7 +327,8 @@
                         return /^[0-9]{8,}$/.test(this.order.phone);
                     },
                     canCheckout: function() {
-                        return this.cartItemCount > 0 && this.validName && this.validPhone;
+                        return this.cartItemCount > 0 && this.validName &&
+                            this.validPhone && !this.submitting;
                     },
                     filteredProducts: function() {
                         let search = this.search.trim().toLowerCase();
