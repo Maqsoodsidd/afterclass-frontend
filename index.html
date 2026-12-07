@@ -54,7 +54,7 @@
                     <div class="search-bar">
                         <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
                         <input
-                            v-model="search"
+                            v-on:input="searchLessons"
                             type="search"
                             aria-label="Search classes"
                             placeholder="Search by subject, location, price, spaces or lecturer..."
@@ -180,6 +180,7 @@
                     sortBy: 'price',
                     sortOrder: 'ascending',
                     search: '',
+                    searchIds: [],
                     showProduct: true,
                     cart: [],
                     submitting: false,
@@ -207,6 +208,25 @@
                         });
                 },
                 methods: {
+                    // Search lessons through the backend
+                    searchLessons: async function() {
+                        const search = this.search.trim().toLowerCase();
+                        this.searchIds = [];
+
+                        if (search === '') return;
+
+                        try {
+                            const response = await fetch('https://m01033539-afterclass.onrender.com/search?q=' + encodeURIComponent(search));
+                            if (!response.ok) throw new Error('Search failed');
+                            const results = await response.json();
+                            if (search === this.search.trim().toLowerCase()) {
+                                this.searchIds = results.map(lesson => lesson.id);
+                            }
+                        } catch (error) {
+                            console.log(error);
+                        }
+                    },
+
                     addToCart: function(product) {
                         if (this.canAddToCart(product)) {
                             this.cart.push(product.id);
@@ -277,6 +297,7 @@
 
                             this.cart = [];
                             this.order = { firstName: '', lastName: '', phone: '' };
+                            this.search = '';
                             this.showProduct = true;
 
                             alert('Order Submitted!');
@@ -331,16 +352,11 @@
                             this.validPhone && !this.submitting;
                     },
                     filteredProducts: function() {
-                        let search = this.search.trim().toLowerCase();
-                        return this.products.filter(product => {
-                            let spaces = product.space - this.cartCount(product.id);
-                            return product.topic.toLowerCase().includes(search) ||
-                                product.location.toLowerCase().includes(search) ||
-                                product.price.toFixed(2).includes(search) ||
-                                String(spaces).includes(search) ||
-                                product.lecturer.toLowerCase().includes(search);
-                        });
+                        if (this.search.trim() === '') return this.products;
+
+                        return this.products.filter(product => this.searchIds.includes(product.id));
                     },
+
                     sortedProducts: function() {
                         let sorted = this.filteredProducts.slice().sort((a, b) => {
                             let first = a[this.sortBy];
