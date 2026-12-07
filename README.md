@@ -32,7 +32,7 @@ https://maqsoodsidd.github.io/afterclass-frontend/
 **GitHub Repository**  
 https://github.com/Maqsoodsidd/afterclass-backend
 
-**Live Render API — GET /lessons**  
+**Live Render API - GET /lessons**  
 https://m01033539-afterclass.onrender.com/lessons
 
 ## Technologies Used
