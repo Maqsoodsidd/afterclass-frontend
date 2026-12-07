@@ -54,6 +54,7 @@
                     <div class="search-bar">
                         <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
                         <input
+                            v-model="search"
                             v-on:input="searchLessons"
                             type="search"
                             aria-label="Search classes"
