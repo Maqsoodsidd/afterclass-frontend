@@ -78,6 +78,16 @@
                                 <option value="ascending">Ascending</option>
                                 <option value="descending">Descending</option>
                             </select>
+
+                            <label for="teacher">Teacher:</label>
+                            <select id="teacher" v-model="selectedTeacher">
+                                <option value="">All Teachers</option>
+                                <option v-for="teacher in teachers"
+                                    v-bind:key="teacher.id"
+                                    v-bind:value="teacher.id">
+                                    {{ teacher.firstName }} {{ teacher.lastName }}
+                                </option>
+                            </select>
                         </aside>
                         <div class="lesson-grid">
                             <p v-if="sortedProducts.length === 0" class="no-results">No classes found. Try another search.</p>
@@ -209,6 +219,14 @@
                             console.log(error);
                             alert('Unable to load lessons.');
                         });
+
+                    fetch('https://m01033539-afterclass.onrender.com/teachers')
+                        .then(function(response) {
+                            return response.json();
+                        })
+                        .then(function(teachers) {
+                            this.teachers = teachers;
+                        }.bind(this));
                 },
                 methods: {
                     // Search lessons through the backend
@@ -355,9 +373,21 @@
                             this.validPhone && !this.submitting;
                     },
                     filteredProducts: function() {
-                        if (this.search.trim() === '') return this.products;
+                        let results = this.products;
 
-                        return this.products.filter(product => this.searchIds.includes(product.id));
+                        if (this.search.trim() !== '') {
+                            results = results.filter(product => this.searchIds.includes(product.id));
+                        }
+
+                        if (this.selectedTeacher !== '') {
+                            const teacher = this.teachers.find(teacher => teacher.id === this.selectedTeacher);
+
+                            if (teacher) {
+                                results = results.filter(product => teacher.lessonIds.includes(product.id));
+                            }
+                        }
+
+                        return results;
                     },
 
                     sortedProducts: function() {
